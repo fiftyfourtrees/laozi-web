@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat WebApp</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-robot"></i> AI Chat WebApp</h1>
+            <p class="subtitle">Chat with different AI providers</p>
+        </header>
+
+        <div class="main-content">
+            <div class="sidebar">
+                <div class="provider-selector">
+                    <h3><i class="fas fa-plug"></i> Select AI Provider</h3>
+                    <div class="providers-list" id="providersList">
+                        <!-- Providers will be loaded here -->
+                    </div>
+                </div>
+                
+                <div class="current-provider">
+                    <h3><i class="fas fa-bolt"></i> Current Provider</h3>
+                    <div class="provider-card active" id="currentProvider">
+                        <div class="provider-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="provider-info">
+                            <h4>DeepSeek</h4>
+                            <p>DeepSeek AI model</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chroma-loader-section" id="chromaLoaderSection">
+                    <h3><i class="fas fa-database"></i> Chroma Book</h3>
+                    
+                    <div class="chroma-drop-zone" id="chromaDropZone">
+                        <div class="drop-zone-content" id="dropZoneContent">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Drop a Chroma DB folder or .zip here</p>
+                            <span class="drop-zone-hint">or click to browse</span>
+                        </div>
+                        <input type="file" id="chromaFileInput" webkitdirectory directory multiple style="display: none;">
+                    </div>
+
+                    <div class="chroma-status" id="chromaStatus" style="display: none;">
+                        <div class="chroma-collections">
+                            <label for="collectionSelect">Select Collection:</label>
+                            <select id="collectionSelect">
+                                <option value="">-- Choose --</option>
+                            </select>
+                        </div>
+                        <div class="chroma-actions">
+                            <button id="connectCollectionBtn" class="action-btn primary small">
+                                <i class="fas fa-plug"></i> Connect
+                            </button>
+                            <button id="disconnectCollectionBtn" class="action-btn secondary small" style="display: none;">
+                                <i class="fas fa-eject"></i> Switch Book
+                            </button>
+                        </div>
+                        <div class="chroma-info" id="chromaInfo"></div>
+                    </div>
+
+                    <div class="chroma-error" id="chromaError" style="display: none;"></div>
+                </div>
+
+                <div class="instructions">
+                    <h3><i class="fas fa-info-circle"></i> Instructions</h3>
+                    <ul>
+                        <li>Drop a Chroma DB folder or .zip in the loader above</li>
+                        <li>Pick a collection and click Connect</li>
+                        <li>Enter a system prompt on the right</li>
+                        <li>Click "Apply & Start New Chat" to begin</li>
+                        <li>Switch providers using the buttons above</li>
+                        <li>Click on a message to copy it</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-comments"></i> Chat</h2>
+                    <div class="chat-actions">
+                        <button id="newChatButton" class="new-chat-btn">
+                            <i class="fas fa-plus"></i> New Chat
+                        </button>
+                        <div class="status" id="status">
+                            <span class="status-dot online"></span>
+                            <span>Connected</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message system">
+                        <div class="message-content">
+                            <p>Welcome to AI Chat WebApp! Select an AI provider from the sidebar, enter a system prompt, and click "Apply & Start New Chat" to begin.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input" id="chatInputArea">
+                    <div class="input-overlay" id="inputOverlay">
+                        <div class="overlay-content">
+                            <i class="fas fa-lock"></i>
+                            <span>Enter a system prompt and click "Apply & Start New Chat" to begin chatting</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="messageInput" 
+                            placeholder="Type your message here..."
+                            autocomplete="off"
+                            disabled
+                        >
+                        <button id="sendButton" disabled>
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                    <div class="input-hints">
+                        <span><i class="fas fa-lightbulb"></i> Press Enter to send, Shift+Enter for new line</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="system-prompt-section">
+                    <h3><i class="fas fa-sliders-h"></i> System Prompt</h3>
+                    <p class="section-desc">Set instructions for the AI before you start chatting.</p>
+                    <textarea 
+                        id="systemPromptInput" 
+                        placeholder="Enter system prompt here..."
+                    >You are a helpful assistant.</textarea>
+                    <div class="system-prompt-actions">
+                        <button id="applySystemPromptBtn" class="action-btn primary">
+                            <i class="fas fa-check"></i> Apply & Start New Chat
+                        </button>
+                    </div>
+                </div>
+
+                <div class="prompt-history-section">
+                    <div class="history-header">
+                        <h3><i class="fas fa-history"></i> Prompt History</h3>
+                        <button id="saveHistoryBtn" class="action-btn secondary small" title="Save history to file">
+                            <i class="fas fa-download"></i> Save
+                        </button>
+                    </div>
+                    <p class="section-desc">System prompts applied this session.</p>
+                    <div class="prompt-history-list" id="promptHistoryList">
+                        <div class="history-empty">No prompts applied yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>AI Chat WebApp &copy; 2024 | Supports DeepSeek, Kimi, and Qwen</p>
+        </footer>
+    </div>
+
+    <script src="script.js?v=2"></script>
+</body>
+</html>
